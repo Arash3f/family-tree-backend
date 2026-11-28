@@ -147,23 +147,21 @@ async def redoc_ui():
     )
 
 
-@app.get("/api_docs", include_in_schema=False)
-async def custom_swagger_ui():
-    """
-    Custom Swagger UI endpoint.
-
-    Serves the Swagger documentation using locally bundled
-    Swagger UI assets instead of relying on external CDNs.
-
-    Returns:
-        HTMLResponse: Swagger UI interface for API documentation.
-    """
+def _swagger_ui():
+    """Swagger UI with locally bundled assets (CDN-free, proxy-safe)."""
     return get_swagger_ui_html(
         openapi_url=_DOCS_OPENAPI_URL,
         title="API Docs",
         swagger_js_url=_DOCS_SWAGGER_JS_URL,
         swagger_css_url=_DOCS_SWAGGER_CSS_URL,
     )
+
+
+@app.get("/docs", include_in_schema=False)
+@app.get("/api_docs", include_in_schema=False)
+async def custom_swagger_ui():
+    """Swagger UI at both /docs and /api_docs (default FastAPI path + legacy)."""
+    return _swagger_ui()
 
 
 @app.get("/health/neo4j")

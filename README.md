@@ -200,7 +200,7 @@ serves on **http://localhost:8001**.
 
 | | |
 |---|---|
-| Swagger UI | http://localhost:8001/api_docs |
+| Swagger UI | http://localhost:8001/docs (also `/api_docs`) |
 | ReDoc | http://localhost:8001/redoc |
 | GraphiQL | http://localhost:8001/graphql |
 | Health | http://localhost:8001/health |
