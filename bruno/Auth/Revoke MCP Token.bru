@@ -1,0 +1,24 @@
+meta {
+  name: Revoke MCP Token
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{base_url}}/auth/mcp-tokens/{{mcp_token_id}}
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.result: eq ok
+}
+
+docs {
+  # Revoke MCP Token
+
+  Revokes one of the caller's MCP tokens by id. Run Create MCP Token first so `mcp_token_id` is set.
+
+  Requires `Authorization: Bearer {{access_token}}` (run Login first).
+}

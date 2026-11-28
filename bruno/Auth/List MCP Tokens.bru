@@ -1,0 +1,24 @@
+meta {
+  name: List MCP Tokens
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{base_url}}/auth/mcp-tokens
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+docs {
+  # List MCP Tokens
+
+  Active MCP personal access tokens for the current user (prefix only; the secret is shown once at creation).
+
+  Requires `Authorization: Bearer {{access_token}}` (run Login first).
+}

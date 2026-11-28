@@ -27,6 +27,19 @@ ROUTES_WITHOUT_BRUNO_REQUEST = {
     ("GET", "/openapi.json"),
     ("POST", "/graphql"),
     ("GET", "/graphql"),
+    # MCP / OAuth protocol surfaces (ChatGPT connectors); not part of the
+    # hand-written Bruno REST collection — covered by unit/e2e MCP tests.
+    ("GET", "/mcp"),
+    ("POST", "/mcp"),
+    ("GET", "/.well-known/oauth-authorization-server"),
+    ("GET", "/.well-known/oauth-protected-resource"),
+    ("GET", "/.well-known/oauth-protected-resource/mcp"),
+    ("POST", "/oauth/register"),
+    ("GET", "/oauth/authorize"),
+    ("GET", "/oauth/consent-requests/{}"),
+    ("POST", "/oauth/consent-requests/{}"),
+    ("POST", "/oauth/token"),
+    ("POST", "/oauth/revoke"),
 }
 
 METHOD_LINE = re.compile(

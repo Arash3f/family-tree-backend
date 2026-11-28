@@ -1,0 +1,39 @@
+meta {
+  name: Create MCP Token
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{base_url}}/auth/mcp-tokens
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Bruno MCP token",
+    "expires_in_days": 30
+  }
+}
+
+script:post-response {
+  if (res.status === 201 && res.body.id) {
+    bru.setEnvVar("mcp_token_id", res.body.id);
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.id: isString
+  res.body.token: isString
+  res.body.token_prefix: isString
+}
+
+docs {
+  # Create MCP Token
+
+  Mints a new `ftmcp_` personal access token. The full `token` is returned only here; store it immediately. Saves `mcp_token_id` for Revoke MCP Token.
+
+  Requires `Authorization: Bearer {{access_token}}` (run Login first).
+}

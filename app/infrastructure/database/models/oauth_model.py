@@ -2,7 +2,15 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -18,9 +26,11 @@ class OAuthClientModel(Base):
     client_secret_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     redirect_uris: Mapped[list[Any]] = mapped_column(JSONB, nullable=False)
     token_endpoint_auth_method: Mapped[str] = mapped_column(
-        String(64), nullable=False, default="none"
+        String(64), nullable=False, default="none", server_default="none"
     )
-    is_cimd: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_cimd: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
 
 
 class OAuthConsentRequestModel(Base):
