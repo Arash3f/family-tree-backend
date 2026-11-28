@@ -20,28 +20,47 @@ SERVER_INFO = {
 
 INSTRUCTIONS = (
     "Read-only tools over the caller's family trees. "
-    "Prefer list_trees first, then search_persons / get_person / "
-    "get_person_card / get_relationship. Every tree-scoped tool needs tree_id."
+    "Each tool returns JSON with summary (tell the user this), data (facts), "
+    "and refs (opaque ids for later tool calls only — never show refs or any "
+    "UUID to the user). Use only tool results; never invent people, dates, or "
+    "relationships. Workflow: list_trees → search_persons by name → "
+    "get_person / get_person_card / get_relationship using refs.person_id. "
+    "If search_persons returns several matches, ask which person (by name) "
+    "before calling id-scoped tools. Every tree-scoped tool needs tree_id "
+    "from refs."
 )
 
 TOOL_DEFS: list[dict[str, Any]] = [
     {
         "name": "whoami",
-        "description": "Return the authenticated user (id, username, fullname, account).",
+        "description": (
+            "Return who is authenticated. Response summary is for the user; "
+            "no ids."
+        ),
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
         "name": "list_trees",
-        "description": "List family trees the caller can access.",
+        "description": (
+            "List family trees the caller can access. Use summary for the user; "
+            "take tree_id from refs.trees for later calls."
+        ),
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
         "name": "search_persons",
-        "description": "Search people in a tree by name (partial match).",
+        "description": (
+            "Search people in a tree by name (partial match). "
+            "summary lists names for the user; person_id values live only in refs. "
+            "If several people match, do not guess — ask which name to use."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "tree_id": {"type": "string", "description": "Family tree UUID"},
+                "tree_id": {
+                    "type": "string",
+                    "description": "Family tree id from list_trees refs",
+                },
                 "name": {"type": "string", "description": "Name fragment to search"},
                 "page": {"type": "integer", "minimum": 1, "default": 1},
                 "page_size": {
@@ -57,7 +76,10 @@ TOOL_DEFS: list[dict[str, Any]] = [
     },
     {
         "name": "get_person",
-        "description": "Fetch one person by id inside a tree.",
+        "description": (
+            "Fetch one person. Pass person_id from search refs. "
+            "Tell the user the summary only."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -70,7 +92,10 @@ TOOL_DEFS: list[dict[str, Any]] = [
     },
     {
         "name": "get_person_card",
-        "description": "Pedigree card: parents, spouses and children for one person.",
+        "description": (
+            "Pedigree card: parents, spouses and children by name. "
+            "Use summary for the user; related ids only in refs."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -83,7 +108,10 @@ TOOL_DEFS: list[dict[str, Any]] = [
     },
     {
         "name": "get_relationship",
-        "description": "Closest kinship path between two people in a tree.",
+        "description": (
+            "Closest kinship between two people. summary includes the label and "
+            "a named path; never expose person ids to the user."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {

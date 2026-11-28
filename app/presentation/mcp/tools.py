@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from typing import Any
 from uuid import UUID
 
 from app.application.services.person_photo_service import PersonPhotoService
@@ -36,13 +35,16 @@ from app.infrastructure.repositories.neo4j_family_tree_repository import (
 from app.infrastructure.storage.minio_object_storage import MinioObjectStorage
 from app.presentation.dependencies import get_uow
 from app.presentation.mcp.context import get_mcp_caller
+from app.presentation.mcp.presenters import (
+    _display_name,
+    present_list_trees,
+    present_person,
+    present_person_card,
+    present_relationship,
+    present_search_persons,
+    present_whoami,
+)
 from app.utils.app_exception import AppException
-
-
-def _dump(value: Any) -> str:
-    if hasattr(value, "model_dump"):
-        value = value.model_dump(mode="json")
-    return json.dumps(value, ensure_ascii=False, default=str)
 
 
 def _error_payload(exc: AppException) -> str:
@@ -58,22 +60,13 @@ def _error_payload(exc: AppException) -> str:
 
 
 async def tool_whoami() -> str:
-    """Return the authenticated MCP user (name, username, role, account type)."""
+    """Return the authenticated MCP user (name, username, account type)."""
     user = get_mcp_caller()
     uow = get_uow()
     async with uow:
         fresh = await uow.users.get(user.safe_id)
     target = fresh or user
-    return _dump(
-        {
-            "id": str(target.safe_id),
-            "username": target.username,
-            "fullname": target.fullname,
-            "email": target.email,
-            "role_id": str(target.role_id) if target.role_id else None,
-            "account_type": target.effective_account_type.value,
-        }
-    )
+    return present_whoami(target)
 
 
 async def tool_list_trees() -> str:
@@ -81,7 +74,7 @@ async def tool_list_trees() -> str:
     user = get_mcp_caller()
     uow = get_uow()
     trees = await ListFamilyTreesUseCase(uow).execute(user_id=user.safe_id)
-    return _dump([tree.model_dump(mode="json") for tree in trees])
+    return present_list_trees(trees, user=user)
 
 
 async def tool_search_persons(
@@ -119,7 +112,9 @@ async def tool_search_persons(
         result = await GetPersonListByFilterUseCase(uow, photo).execute(
             query, tree_id=tid
         )
-        return _dump(result.model_dump(mode="json"))
+        return present_search_persons(
+            result, tree_id=tid, name_query=name, user=user
+        )
     except AppException as exc:
         return _error_payload(exc)
 
@@ -141,7 +136,7 @@ async def tool_get_person(tree_id: str, person_id: str) -> str:
         person = await GetPersonUseCase(uow, photo).execute(
             IdDTO(id=pid), tree_id=tid
         )
-        return _dump(person.model_dump(mode="json"))
+        return present_person(person, tree_id=tid, user=user)
     except AppException as exc:
         return _error_payload(exc)
 
@@ -163,9 +158,28 @@ async def tool_get_person_card(tree_id: str, person_id: str) -> str:
         card = await GetPersonCardUseCase(uow, photo).execute(
             IdDTO(id=pid), tree_id=tid
         )
-        return _dump(card.model_dump(mode="json"))
+        return present_person_card(card, tree_id=tid, user=user)
     except AppException as exc:
         return _error_payload(exc)
+
+
+async def _resolve_path_names(
+    *,
+    tree_id: UUID,
+    person_ids: list[UUID],
+) -> list[str]:
+    if not person_ids:
+        return []
+    uow = get_uow()
+    names: list[str] = []
+    async with uow:
+        for pid in person_ids:
+            person = await uow.persons.get(pid)
+            if person is None or person.tree_id != tree_id:
+                names.append("?")
+            else:
+                names.append(_display_name(person.name, person.family_name))
+    return names
 
 
 async def tool_get_relationship(
@@ -193,6 +207,12 @@ async def tool_get_relationship(
             tree_id=tid,
             male_only=male_only,
         )
-        return _dump(path.model_dump(mode="json"))
+        path_names = await _resolve_path_names(
+            tree_id=tid,
+            person_ids=list(path.path_person_ids or []),
+        )
+        return present_relationship(
+            path, tree_id=tid, path_names=path_names, user=user
+        )
     except AppException as exc:
         return _error_payload(exc)

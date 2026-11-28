@@ -55,6 +55,18 @@ Scope: `family-tree:read`.
 | `get_person_card` | Parents / spouses / children |
 | `get_relationship` | Closest kinship path |
 
+Every successful tool returns JSON shaped as:
+
+```json
+{ "summary": "…for the user…", "data": {}, "refs": {} }
+```
+
+- `summary` — human text (names, labels, dates). No UUIDs.
+- `data` — structured facts without media URLs or role ids.
+- `refs` — opaque ids for the *next* tool call only; agents must not show them to users.
+
+`get_relationship` includes a named path in `summary` / `data.path_names` (not bare `path_person_ids`).
+
 ## Panel
 
 **Profile → AI connection (MCP)** still mints personal tokens for non-OAuth clients and shows the ChatGPT server URL.
