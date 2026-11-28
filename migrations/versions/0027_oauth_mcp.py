@@ -73,6 +73,7 @@ def upgrade() -> None:
         sa.Column("consumed_at", sa.DateTime(timezone=True), nullable=True),
         sa.UniqueConstraint("code_hash", name="uq_oauth_authorization_codes_hash"),
     )
+    op.create_index("ix_oauth_authorization_codes_id", "oauth_authorization_codes", ["id"])
     op.create_index(
         "ix_oauth_authorization_codes_user_id", "oauth_authorization_codes", ["user_id"]
     )
@@ -96,15 +97,18 @@ def upgrade() -> None:
         sa.Column("revoked_at", sa.DateTime(timezone=True), nullable=True),
         sa.UniqueConstraint("token_hash", name="uq_oauth_refresh_tokens_hash"),
     )
+    op.create_index("ix_oauth_refresh_tokens_id", "oauth_refresh_tokens", ["id"])
     op.create_index("ix_oauth_refresh_tokens_user_id", "oauth_refresh_tokens", ["user_id"])
 
 
 def downgrade() -> None:
     op.drop_index("ix_oauth_refresh_tokens_user_id", table_name="oauth_refresh_tokens")
+    op.drop_index("ix_oauth_refresh_tokens_id", table_name="oauth_refresh_tokens")
     op.drop_table("oauth_refresh_tokens")
     op.drop_index(
         "ix_oauth_authorization_codes_user_id", table_name="oauth_authorization_codes"
     )
+    op.drop_index("ix_oauth_authorization_codes_id", table_name="oauth_authorization_codes")
     op.drop_table("oauth_authorization_codes")
     op.drop_index("ix_oauth_consent_requests_id", table_name="oauth_consent_requests")
     op.drop_table("oauth_consent_requests")
