@@ -89,8 +89,7 @@ async def app_exception_handler(request: Request, exc: Exception) -> Response:
         app_exc.status_code == 401
         and (
             request.url.path.rstrip("/").endswith("/mcp")
-            or app_exc.code
-            in {ErrorCode.MCP_INVALID_TOKEN, ErrorCode.OAUTH_ERROR}
+            or app_exc.code in {ErrorCode.MCP_INVALID_TOKEN, ErrorCode.OAUTH_ERROR}
         )
         and settings.MCP_ENABLED
         and settings.oauth_issuer

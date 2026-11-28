@@ -29,7 +29,9 @@ _UUID_RE = re.compile(
 )
 
 
-def envelope(summary: str, data: dict[str, Any], refs: dict[str, Any] | None = None) -> str:
+def envelope(
+    summary: str, data: dict[str, Any], refs: dict[str, Any] | None = None
+) -> str:
     if _UUID_RE.search(summary):
         # Presenters must never leak ids into user-facing text.
         summary = _UUID_RE.sub("[id]", summary)
@@ -156,15 +158,11 @@ def present_search_persons(
     if total == 0:
         if locale == PreferredLocale.FA:
             summary = (
-                f"کسی با نام «{q}» پیدا نشد."
-                if q
-                else "کسی در این صفحه پیدا نشد."
+                f"کسی با نام «{q}» پیدا نشد." if q else "کسی در این صفحه پیدا نشد."
             )
         else:
             summary = (
-                f"No people matched “{q}”."
-                if q
-                else "No people found on this page."
+                f"No people matched “{q}”." if q else "No people found on this page."
             )
     elif total == 1:
         only = people_data[0]["name"]
@@ -173,9 +171,8 @@ def present_search_persons(
         else:
             summary = f"One match: {only}."
     else:
-        listed = "؛ ".join(p["name"] for p in people_data) if locale == PreferredLocale.FA else "; ".join(
-            p["name"] for p in people_data
-        )
+        names: list[str] = [_display_name(p.name, p.family_name) for p in items]
+        listed = "؛ ".join(names) if locale == PreferredLocale.FA else "; ".join(names)
         if locale == PreferredLocale.FA:
             summary = (
                 f"{total} نفر پیدا شد"
@@ -188,7 +185,8 @@ def present_search_persons(
             summary = (
                 f"{total} matches"
                 + (f" for “{q}”" if q else "")
-                + f". Several people match — ask which one before detail tools: {listed}."
+                + ". Several people match — ask which one before detail tools: "
+                + f"{listed}."
             )
             if len(items) < total:
                 summary += f" (page {result.page})."
@@ -336,11 +334,7 @@ def present_person_card(
     ]
     spouse_refs = []
     for row in card.marriages:
-        other = (
-            row.spouse_b_id
-            if row.spouse_a_id == person.id
-            else row.spouse_a_id
-        )
+        other = row.spouse_b_id if row.spouse_a_id == person.id else row.spouse_a_id
         spouse_refs.append(
             {
                 "person_id": str(other),
@@ -413,13 +407,17 @@ def present_relationship(
 
     if locale == PreferredLocale.FA:
         label = label_fa or label_en or "نسبت"
-        extra = f" ({label_en})" if label_en and label_fa and label_en != label_fa else ""
+        extra = (
+            f" ({label_en})" if label_en and label_fa and label_en != label_fa else ""
+        )
         summary = f"نسبت: {label}{extra}."
         if named:
             summary += f" مسیر: {named}."
     else:
         label = label_en or label_fa or "related"
-        extra = f" ({label_fa})" if label_fa and label_en and label_fa != label_en else ""
+        extra = (
+            f" ({label_fa})" if label_fa and label_en and label_fa != label_en else ""
+        )
         summary = f"Relationship: {label}{extra}."
         if named:
             summary += f" Path: {named}."

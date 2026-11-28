@@ -74,12 +74,12 @@ def test_search_multiple_matches_asks_to_disambiguate():
         page_size=20,
     )
     payload = json.loads(
-        present_search_persons(
-            result, tree_id=tree_id, name_query="Sara", user=_user()
-        )
+        present_search_persons(result, tree_id=tree_id, name_query="Sara", user=_user())
     )
     assert str(p1) not in payload["summary"]
-    assert "several" in payload["summary"].lower() or "ask" in payload["summary"].lower()
+    assert (
+        "several" in payload["summary"].lower() or "ask" in payload["summary"].lower()
+    )
     assert len(payload["refs"]["people"]) == 2
 
 

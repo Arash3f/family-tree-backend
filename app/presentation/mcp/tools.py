@@ -100,9 +100,7 @@ async def tool_search_persons(
                 permission=TreeAccessPermissions.VIEW,
             )
         query = FilterPersonQuery(
-            pagination=PaginationParams(
-                page=page, page_size=page_size, offset=offset
-            ),
+            pagination=PaginationParams(page=page, page_size=page_size, offset=offset),
             filters=PersonFilterDTO(name=name, tree_id=tid),
             sort=SortParams(
                 sort_order=SortOrderField.ASC,
@@ -112,9 +110,7 @@ async def tool_search_persons(
         result = await GetPersonListByFilterUseCase(uow, photo).execute(
             query, tree_id=tid
         )
-        return present_search_persons(
-            result, tree_id=tid, name_query=name, user=user
-        )
+        return present_search_persons(result, tree_id=tid, name_query=name, user=user)
     except AppException as exc:
         return _error_payload(exc)
 
@@ -133,9 +129,7 @@ async def tool_get_person(tree_id: str, person_id: str) -> str:
                 user_id=user.safe_id,
                 permission=TreeAccessPermissions.VIEW,
             )
-        person = await GetPersonUseCase(uow, photo).execute(
-            IdDTO(id=pid), tree_id=tid
-        )
+        person = await GetPersonUseCase(uow, photo).execute(IdDTO(id=pid), tree_id=tid)
         return present_person(person, tree_id=tid, user=user)
     except AppException as exc:
         return _error_payload(exc)
@@ -211,8 +205,6 @@ async def tool_get_relationship(
             tree_id=tid,
             person_ids=list(path.path_person_ids or []),
         )
-        return present_relationship(
-            path, tree_id=tid, path_names=path_names, user=user
-        )
+        return present_relationship(path, tree_id=tid, path_names=path_names, user=user)
     except AppException as exc:
         return _error_payload(exc)

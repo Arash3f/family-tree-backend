@@ -179,7 +179,11 @@ class McpOAuthService:
 
     async def _resolve_cimd_client(self, client_id_url: str) -> OAuthClientModel:
         parsed = urlparse(client_id_url)
-        if parsed.scheme != "https" or not parsed.hostname or not _host_allowed(parsed.hostname):
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or not _host_allowed(parsed.hostname)
+        ):
             raise OAuthError(
                 oauth_error="invalid_client",
                 description="CIMD client_id host is not allowed",
@@ -192,7 +196,7 @@ class McpOAuthService:
                 headers={"Accept": "application/json"},
                 method="GET",
             )
-            with urlopen(req, timeout=5) as resp:  # noqa: S310 — host allowlisted above
+            with urlopen(req, timeout=5) as resp:  # noqa: S310  # nosec B310 — host allowlisted above
                 return int(getattr(resp, "status", 200)), resp.read().decode("utf-8")
 
         try:

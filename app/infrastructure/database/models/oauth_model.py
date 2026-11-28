@@ -13,7 +13,7 @@ class OAuthClientModel(Base):
     __tablename__ = "oauth_clients"
 
     # Override Base.id (UUID) — OAuth client ids are strings (DCR uuid or CIMD URL).
-    id: Mapped[str] = mapped_column(String(512), primary_key=True)
+    id: Mapped[str] = mapped_column(String(512), primary_key=True)  # type: ignore[assignment]
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     client_secret_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     redirect_uris: Mapped[list[Any]] = mapped_column(JSONB, nullable=False)
@@ -32,7 +32,9 @@ class OAuthConsentRequestModel(Base):
     resource: Mapped[str] = mapped_column(Text, nullable=False)
     scope: Mapped[str] = mapped_column(String(200), nullable=False)
     state: Mapped[str | None] = mapped_column(Text, nullable=True)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
     consumed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
@@ -50,7 +52,9 @@ class OAuthAuthorizationCodeModel(Base):
     code_challenge: Mapped[str] = mapped_column(String(128), nullable=False)
     resource: Mapped[str] = mapped_column(Text, nullable=False)
     scope: Mapped[str] = mapped_column(String(200), nullable=False)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
     consumed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
@@ -70,7 +74,9 @@ class OAuthRefreshTokenModel(Base):
     )
     resource: Mapped[str] = mapped_column(Text, nullable=False)
     scope: Mapped[str] = mapped_column(String(200), nullable=False)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
     revoked_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

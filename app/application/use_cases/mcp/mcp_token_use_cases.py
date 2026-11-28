@@ -7,13 +7,13 @@ from app.application.interfaces.token_service import TokenService
 from app.application.interfaces.unit_of_work import UnitOfWork
 from app.core.config import settings
 from app.domain.entities.mcp_token import McpToken
+from app.domain.entities.user import User
 from app.domain.exceptions.mcp_exceptions import (
     McpDisabledException,
     McpInvalidTokenException,
     McpTokenLimitException,
     McpTokenNotFoundException,
 )
-from app.domain.entities.user import User
 from app.domain.exceptions.user_exceptions import (
     AccountDeactivatedException,
     UserNotFoundException,
@@ -87,11 +87,7 @@ class CreateMcpTokenUseCase:
             if expires_in_days is None
             else max(0, expires_in_days)
         )
-        expires_at = (
-            None
-            if days == 0
-            else datetime.now(UTC) + timedelta(days=days)
-        )
+        expires_at = None if days == 0 else datetime.now(UTC) + timedelta(days=days)
 
         raw = mint_mcp_token_secret()
         token_hash = self.token_service.hash_token(raw)
@@ -158,7 +154,11 @@ class RevokeMcpTokenUseCase:
         _assert_mcp_enabled()
         async with self.uow:
             token = await self.uow.mcp_tokens.get(token_id)
-            if token is None or token.user_id != user_id or token.revoked_at is not None:
+            if (
+                token is None
+                or token.user_id != user_id
+                or token.revoked_at is not None
+            ):
                 raise McpTokenNotFoundException(detail=[f"token_id={token_id}"])
             await self.uow.mcp_tokens.revoke(token_id, datetime.now(UTC))
             await self.uow.commit()

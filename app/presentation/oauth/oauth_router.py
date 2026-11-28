@@ -113,7 +113,9 @@ class ConsentRedirectResponse(BaseModel):
     redirect_to: str
 
 
-@router.get("/oauth/consent-requests/{request_id}", response_model=ConsentRequestResponse)
+@router.get(
+    "/oauth/consent-requests/{request_id}", response_model=ConsentRequestResponse
+)
 async def read_consent_request(
     request_id: UUID,
     _user: User = Depends(get_current_user),

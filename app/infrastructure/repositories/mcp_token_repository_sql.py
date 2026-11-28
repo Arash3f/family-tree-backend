@@ -68,9 +68,13 @@ class SQLMcpTokenRepository(McpTokenRepository):
         return [self._to_entity(model) for model in result.scalars().all()]
 
     async def count_active_by_user(self, user_id: UUID) -> int:
-        stmt = select(func.count()).select_from(McpTokenModel).where(
-            McpTokenModel.user_id == user_id,
-            McpTokenModel.revoked_at.is_(None),
+        stmt = (
+            select(func.count())
+            .select_from(McpTokenModel)
+            .where(
+                McpTokenModel.user_id == user_id,
+                McpTokenModel.revoked_at.is_(None),
+            )
         )
         result = await self.session.execute(stmt)
         return int(result.scalar_one())

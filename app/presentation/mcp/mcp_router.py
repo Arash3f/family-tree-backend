@@ -46,7 +46,11 @@ async def mcp_post(
         payload = await request.json()
     except Exception:  # noqa: BLE001
         return JSONResponse(
-            {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}},
+            {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32700, "message": "Parse error"},
+            },
             status_code=400,
         )
 

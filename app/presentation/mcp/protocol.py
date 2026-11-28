@@ -7,7 +7,8 @@ Kept deliberately smaller than a full SDK mount: no sessions, JSON only.
 
 from __future__ import annotations
 
-from typing import Any, Awaitable, Callable
+from collections.abc import Awaitable, Callable
+from typing import Any
 from uuid import uuid4
 
 ProtocolHandler = Callable[..., Awaitable[str]]
@@ -34,10 +35,13 @@ TOOL_DEFS: list[dict[str, Any]] = [
     {
         "name": "whoami",
         "description": (
-            "Return who is authenticated. Response summary is for the user; "
-            "no ids."
+            "Return who is authenticated. Response summary is for the user; no ids."
         ),
-        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
     },
     {
         "name": "list_trees",
@@ -45,7 +49,11 @@ TOOL_DEFS: list[dict[str, Any]] = [
             "List family trees the caller can access. Use summary for the user; "
             "take tree_id from refs.trees for later calls."
         ),
-        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
     },
     {
         "name": "search_persons",
@@ -130,6 +138,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
     },
 ]
 
+
 def _handlers() -> dict[str, ProtocolHandler]:
     # Lazy import so protocol unit tests (and OpenAPI boot) do not pull MinIO/PIL
     # until a tool is actually called.
@@ -194,7 +203,11 @@ async def handle_jsonrpc(message: dict[str, Any]) -> dict[str, Any] | None:
     params = message.get("params") or {}
 
     # Notifications have no id — acknowledge by returning no payload.
-    if request_id is None and isinstance(method, str) and method.startswith("notifications/"):
+    if (
+        request_id is None
+        and isinstance(method, str)
+        and method.startswith("notifications/")
+    ):
         return None
 
     if method == "initialize":

@@ -45,7 +45,8 @@ async def require_mcp_user(
         raise McpInvalidTokenException(detail=["Bearer MCP token required"])
 
     raw = credentials.credentials
-    oauth = McpOAuthService(uow.session, token_service)
+    # Concrete SQLAlchemy UoW exposes `.session`; the ABC does not, on purpose.
+    oauth = McpOAuthService(getattr(uow, "session"), token_service)
 
     if raw.startswith(MCP_TOKEN_PREFIX):
         user = await ResolveMcpTokenUseCase(uow, token_service).execute(raw)
@@ -56,11 +57,12 @@ async def require_mcp_user(
         except (OAuthError, ValueError, KeyError) as exc:
             raise McpInvalidTokenException(detail=["Invalid MCP access token"]) from exc
 
-        user = await uow.users.get(user_id)
-        if user is None:
+        found = await uow.users.get(user_id)
+        if found is None:
             raise UserNotFoundException()
-        if not user.is_active:
+        if not found.is_active:
             raise AccountDeactivatedException()
+        user = found
 
     mcp_caller.set(user)
     request.state.mcp_user = user
