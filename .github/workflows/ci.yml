@@ -77,11 +77,12 @@ jobs:
     env:
       # Compose defaults to the production image; the suite needs the test tooling.
       APP_IMAGE_TARGET: ci
-      # Compose defaults to Arvan mirrors for Iran VPS; those registries now
-      # reject anonymous GHA pulls ("authentication required"). Same tags from
-      # Docker Hub for CI. AWS Public ECR still 429s shared runner IPs.
+      # Compose defaults to Arvan mirrors for Iran VPS; those registries reject
+      # anonymous GHA pulls. Docker Hub minio/minio was removed entirely; use
+      # the pgsty rebuild (same server binary /data layout). Neo4j/Postgres/
+      # Redis/Python come straight from Docker Hub (ECR 429s shared runners).
       NEO4J_IMAGE: neo4j:5.26.4
-      MINIO_IMAGE: minio/minio:RELEASE.2025-04-22T22-12-26Z
+      MINIO_IMAGE: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
       PYTHON_IMAGE: python:3.11.15-slim
       POSTGRES_IMAGE: postgres:15.13
       REDIS_IMAGE: redis:8.2.1

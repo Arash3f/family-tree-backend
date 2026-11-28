@@ -34,8 +34,9 @@ override with `NEO4J_IMAGE` / `MINIO_IMAGE` if needed. The Python base image,
 Postgres and Redis take `PYTHON_IMAGE` / `POSTGRES_IMAGE` / `REDIS_IMAGE` the same
 way: ECR rate-limits anonymous pulls from shared IPs (GitHub runners get
 `429 Too Many Requests — Data limit exceeded`), so CI points them at Docker Hub.
-MinIO uses the official image (last public RELEASE tag) with data at `/data` —
-same layout as the old `quay.io/minio/minio` volume, no migrate/chown.
+MinIO defaults to Arvan’s mirror of the last public RELEASE (data at `/data`,
+same layout as the old `quay.io/minio/minio` volume). Official `minio/minio` on
+Docker Hub / Quay no longer allows anonymous pulls; CI uses `pgsty/minio` instead.
 Prefer service names (`docker compose exec api …`) over hard-coded container names.
 
 ## Choosing the image
